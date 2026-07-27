@@ -1,0 +1,355 @@
+import {
+  BookMarked,
+  BookOpenCheck,
+  CalendarCheck,
+  ChevronRight,
+  Eye,
+  Gift,
+  ListChecks,
+  MessageSquareText,
+  Trophy,
+  UserRound,
+} from 'lucide-react'
+import {
+  useCourses,
+  useExperience,
+  useStudyTime,
+  useUser,
+  useWeeklyReport,
+} from '@/api/endpoints'
+import { Card } from '@/components/ui/Card'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { PageSpinner } from '@/components/ui/PageSpinner'
+import { ProgressRing } from '@/components/ui/ProgressRing'
+import type { Course } from '@/types'
+
+const courseGradients: Record<Course['color'], string> = {
+  blue: 'from-[#0a84ff] to-[#5ac8fa]',
+  pink: 'from-[#ff375f] to-[#ff7a93]',
+  orange: 'from-[#ff9500] to-[#ffb84d]',
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mb-3.5 flex items-center justify-between sm:mb-4">
+      <h3 className="text-[19px] font-bold tracking-tight sm:text-[20px]">{children}</h3>
+      <button
+        type="button"
+        className="flex items-center gap-0.5 text-[14px] font-medium text-accent transition-opacity hover:opacity-70"
+      >
+        Все
+        <ChevronRight className="size-4" />
+      </button>
+    </div>
+  )
+}
+
+function CourseCards() {
+  const { data: courses } = useCourses()
+  if (!courses) return null
+  return (
+    <section>
+      <SectionTitle>Мои курсы</SectionTitle>
+      {/* На мобильных — карусель с прилипанием, на планшете и шире — обычная сетка */}
+      <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0">
+        {courses.map((course) => (
+          <button
+            key={course.id}
+            type="button"
+            className={`group w-[75%] shrink-0 snap-start rounded-card bg-gradient-to-br p-5 text-left text-white shadow-card transition-transform duration-200 sm:w-auto sm:hover:-translate-y-0.5 ${courseGradients[course.color]}`}
+          >
+            <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-white/75">
+              Уровень {course.level}
+            </p>
+            <p className="mt-1 text-[20px] font-bold tracking-tight">{course.language}</p>
+            <div className="mt-7 flex items-center justify-between text-[12px] font-medium text-white/85">
+              <span>{course.progress}% пройдено</span>
+              <ChevronRight className="size-4 opacity-0 transition-opacity group-hover:opacity-100" />
+            </div>
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/30">
+              <div
+                className="h-full rounded-full bg-white transition-[width] duration-500"
+                style={{ width: `${course.progress}%` }}
+              />
+            </div>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+const DAY_LABELS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+
+interface TileProps {
+  icon: React.ElementType
+  label: string
+  children: React.ReactNode
+}
+
+function Tile({ icon: Icon, label, children }: TileProps) {
+  return (
+    <Card className="flex flex-col gap-2.5 p-4 sm:gap-3 sm:p-5">
+      <div className="flex items-center gap-1.5 sm:gap-2">
+        <Icon className="size-4 shrink-0 text-ink-tertiary" strokeWidth={2} />
+        <p className="text-[12px] font-medium text-ink-secondary sm:text-[13px]">{label}</p>
+      </div>
+      {children}
+    </Card>
+  )
+}
+
+function WeeklyReport() {
+  const { data: report } = useWeeklyReport()
+  if (!report) return null
+
+  const numberTiles = [
+    { icon: Eye, label: 'Просмотрено слов', value: report.wordsSeen },
+    { icon: MessageSquareText, label: 'Изучено фраз', value: report.phrasesLearned },
+    { icon: BookOpenCheck, label: 'Пройдено уроков', value: report.lessonsCompleted },
+    { icon: BookMarked, label: 'Прочитано историй', value: report.storiesRead },
+  ]
+
+  return (
+    <section className="mt-8 sm:mt-10">
+      <SectionTitle>Отчёт за неделю</SectionTitle>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <Tile icon={CalendarCheck} label="Активные дни">
+          <p className="text-[20px] font-bold tracking-tight sm:text-[22px]">
+            {report.activeDays.label}
+          </p>
+          <div className="flex justify-between gap-1 sm:justify-start sm:gap-2">
+            {report.activeDays.completed.map((done, i) => (
+              <div key={DAY_LABELS[i]} className="flex flex-col items-center gap-1">
+                <span className="text-[10px] font-medium text-ink-tertiary">
+                  {DAY_LABELS[i]}
+                </span>
+                <span
+                  className={`size-[7px] rounded-full ${done ? 'bg-accent' : 'bg-black/10'}`}
+                />
+              </div>
+            ))}
+          </div>
+        </Tile>
+        <Tile icon={Trophy} label="Достижения">
+          <p className="text-[20px] font-bold leading-tight tracking-tight sm:text-[22px]">
+            {report.achievement.title}
+          </p>
+          <p className="text-[13px] text-ink-secondary">
+            +{report.achievement.points} очков за неделю
+          </p>
+        </Tile>
+        <Tile icon={Trophy} label="Текущая лига">
+          <p className="text-[20px] font-bold leading-tight tracking-tight sm:text-[22px]">
+            {report.league.current}
+          </p>
+          <p className="text-[13px] text-ink-secondary">
+            Неделей ранее — {report.league.previous.toLowerCase()}
+          </p>
+        </Tile>
+        <Tile icon={ListChecks} label="Задания недели">
+          <p className="text-[20px] font-bold tracking-tight sm:text-[22px]">
+            {report.weeklyTasks.done}
+            <span className="text-ink-tertiary"> / {report.weeklyTasks.total}</span>
+          </p>
+          <button
+            type="button"
+            className="self-start text-[13px] font-medium text-accent transition-opacity hover:opacity-70"
+          >
+            Просмотр заданий
+          </button>
+        </Tile>
+        {numberTiles.map((t) => (
+          <Tile key={t.label} icon={t.icon} label={t.label}>
+            <p className="text-[26px] font-bold tracking-tight sm:text-[28px]">{t.value}</p>
+          </Tile>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function ExperienceChart() {
+  const { data: points } = useExperience()
+  const { data: user } = useUser()
+  if (!points) return null
+  const max = Math.max(...points.map((p) => p.value))
+  return (
+    <section className="mt-8 sm:mt-10">
+      <SectionTitle>Полученный опыт</SectionTitle>
+      <Card className="p-5 sm:p-6">
+        <p className="text-[13px] font-medium text-ink-secondary">Всего опыта</p>
+        <p className="mt-0.5 text-[26px] font-bold tracking-tight sm:text-[28px]">
+          {user ? user.totalXp.toLocaleString('ru-RU') : '…'}
+          <span className="ml-1.5 text-[15px] font-medium text-ink-tertiary">очков</span>
+        </p>
+        <div className="mt-6 flex items-end gap-2 border-b border-hairline pb-0 sm:gap-4">
+          {points.map((p, i) => {
+            const isCurrent = i === points.length - 1
+            return (
+              <div
+                key={p.label}
+                className="group relative flex flex-1 flex-col items-center gap-1.5"
+              >
+                <span
+                  className={`text-[11px] font-semibold tabular-nums sm:text-[12px] ${
+                    isCurrent ? 'text-ink' : 'text-ink-secondary'
+                  }`}
+                >
+                  {p.value}
+                </span>
+                <div
+                  className={`w-full max-w-9 rounded-t transition-opacity group-hover:opacity-80 ${
+                    isCurrent ? 'bg-accent' : 'bg-bar-muted'
+                  }`}
+                  style={{ height: `${Math.max((p.value / max) * 120, 6)}px` }}
+                />
+              </div>
+            )
+          })}
+        </div>
+        <div className="mt-2 flex gap-2 sm:gap-4">
+          {points.map((p) => (
+            <span
+              key={p.label}
+              className="flex-1 text-center text-[10px] leading-tight text-ink-tertiary sm:text-[11px]"
+            >
+              {p.label}
+            </span>
+          ))}
+        </div>
+      </Card>
+    </section>
+  )
+}
+
+function StudyTimePanel() {
+  const { data: time } = useStudyTime()
+  if (!time) return null
+  const hours = Math.floor(time.todayMinutes / 60)
+  const mins = time.todayMinutes % 60
+  const left = Math.max(time.goalMinutesPerDay - time.todayMinutes, 0)
+  const diff = time.previousWeekMinutes - time.currentWeekMinutes
+
+  const fmt = (m: number) => `${Math.floor(m / 60)} ч ${m % 60} мин`
+
+  return (
+    <Card className="p-5 sm:p-6">
+      <h3 className="text-[17px] font-bold tracking-tight">Время занятий</h3>
+      <div className="flex justify-center py-5">
+        <ProgressRing
+          value={(time.todayMinutes / time.goalMinutesPerDay) * 100}
+          size={150}
+          strokeWidth={11}
+          trackClassName="stroke-[#e8e8ed]"
+          barClassName="stroke-accent"
+        >
+          <div className="text-center">
+            <p className="text-[24px] font-bold leading-none tracking-tight">
+              {hours > 0 ? `${hours}:${String(mins).padStart(2, '0')}` : `${mins}`}
+            </p>
+            <p className="mt-1 text-[12px] text-ink-secondary">
+              {hours > 0 ? 'часов сегодня' : 'минут сегодня'}
+            </p>
+          </div>
+        </ProgressRing>
+      </div>
+      <div className="flex justify-between border-b border-hairline pb-4 text-[13px]">
+        <div>
+          <p className="text-ink-secondary">Цель</p>
+          <p className="mt-0.5 font-semibold">{time.goalMinutesPerDay / 60} ч в день</p>
+        </div>
+        <div className="text-right">
+          <p className="text-ink-secondary">Осталось</p>
+          <p className="mt-0.5 font-semibold">{fmt(left)}</p>
+        </div>
+      </div>
+      <div className="space-y-3 pt-4 text-[13px]">
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-2 text-ink-secondary">
+            <span className="size-2 rounded-full bg-accent" />
+            Текущая неделя
+          </span>
+          <span className="font-semibold tabular-nums">{fmt(time.currentWeekMinutes)}</span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-2 text-ink-secondary">
+            <span className="size-2 rounded-full bg-bar-muted" />
+            Прошлая неделя
+          </span>
+          <span className="font-semibold tabular-nums">{fmt(time.previousWeekMinutes)}</span>
+        </div>
+      </div>
+      {diff > 0 && (
+        <p className="mt-4 rounded-xl bg-surface px-4 py-3 text-[12px] leading-relaxed text-ink-secondary">
+          На {diff} мин меньше, чем на прошлой неделе — самое время наверстать
+        </p>
+      )}
+    </Card>
+  )
+}
+
+function InvitePanel() {
+  return (
+    <Card className="mt-5 p-5 sm:p-6">
+      <div className="flex size-11 items-center justify-center rounded-2xl bg-accent-tint">
+        <Gift className="size-5 text-accent" strokeWidth={2} />
+      </div>
+      <h4 className="mt-4 text-[17px] font-bold tracking-tight">
+        Бесплатная подписка Super
+      </h4>
+      <p className="mt-1.5 text-[13px] leading-relaxed text-ink-secondary">
+        Пригласите друзей — и навсегда отключите рекламу в приложении.
+      </p>
+      <button
+        type="button"
+        className="mt-4 w-full rounded-full bg-accent py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-accent-strong"
+      >
+        Пригласить друзей
+      </button>
+    </Card>
+  )
+}
+
+export default function DashboardPage() {
+  const { data: user, isPending } = useUser()
+
+  if (isPending) return <PageSpinner />
+
+  return (
+    <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 sm:py-10 lg:px-10">
+      <PageHeader
+        title="Дашборд"
+        subtitle="Ваш прогресс за эту неделю"
+        actions={
+          // На мобильных профиль доступен из верхней панели, поэтому чип только на десктопе
+          <div className="hidden items-center gap-3 rounded-full bg-card py-1.5 pl-1.5 pr-4 shadow-card ring-1 ring-black/[0.04] lg:flex">
+            <div className="flex size-8 items-center justify-center rounded-full bg-accent-tint">
+              <UserRound className="size-4 text-accent" />
+            </div>
+            <div className="leading-tight">
+              <p className="text-[13px] font-semibold">
+                {user?.firstName} {user?.lastName}
+              </p>
+              <p className="text-[11px] text-ink-secondary">{user?.email}</p>
+            </div>
+          </div>
+        }
+      />
+
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_320px]">
+        {/* min-w-0 обязателен: иначе колонка не сжимается уже своего контента
+            и горизонтальная карусель курсов растягивает страницу на мобильных */}
+        <div className="min-w-0">
+          <CourseCards />
+          <WeeklyReport />
+          <ExperienceChart />
+        </div>
+        <div className="mt-8 xl:mt-0 xl:sticky xl:top-10">
+          <StudyTimePanel />
+          <InvitePanel />
+        </div>
+      </div>
+    </div>
+  )
+}

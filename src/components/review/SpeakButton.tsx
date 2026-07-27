@@ -1,0 +1,33 @@
+import { Volume2 } from 'lucide-react'
+
+interface SpeakButtonProps {
+  text: string
+  className?: string
+}
+
+const supported = typeof window !== 'undefined' && 'speechSynthesis' in window
+
+/** Озвучка слова через системный синтезатор речи — без внешних сервисов */
+export function SpeakButton({ text, className = '' }: SpeakButtonProps) {
+  if (!supported) return null
+
+  const speak = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = 'en-US'
+    utterance.rate = 0.9
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(utterance)
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={speak}
+      aria-label={`Произнести «${text}»`}
+      className={`flex size-9 items-center justify-center rounded-full bg-surface text-ink-secondary transition-colors hover:bg-accent-tint hover:text-accent ${className}`}
+    >
+      <Volume2 className="size-[18px]" strokeWidth={2} />
+    </button>
+  )
+}
