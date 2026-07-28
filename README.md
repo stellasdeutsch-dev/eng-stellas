@@ -1,6 +1,7 @@
 # Stellas — приложение для изучения английского языка
 
 **Демо:** https://stellasdeutsch-dev.github.io/eng-stellas/
+**Исследование** (маркетинг, удержание и психология языковых приложений): https://stellasdeutsch-dev.github.io/eng-stellas/research.html
 
 Фронтенд-каркас на React + TypeScript. Дизайн в стиле Apple: системный шрифт
 (SF Pro), светлый сайдбар с иконками (lucide-react), белые карточки с hairline-границами
