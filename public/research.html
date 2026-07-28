@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Почему из языковых приложений не уходят — исследование Stellas</title>
+<meta name="description" content="Обзорное исследование: маркетинг языковых приложений, метрики удержания и психологические паттерны — и как применить их этично.">
+<style>
+  :root {
+    --surface: #f5f5f7; --card: #ffffff; --ink: #1d1d1f; --ink-2: #6e6e73; --ink-3: #a1a1a6;
+    --hairline: rgb(0 0 0 / 0.09); --accent: #5856d6; --accent-tint: #eeeefc;
+    --accent-soft: #8e8ce4; --good: #248a3d; --warn: #c86a00; --bad: #d70015;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #121214; --card: #1d1d21; --ink: #f5f5f7; --ink-2: #a8a8b0; --ink-3: #77777f;
+      --hairline: rgb(255 255 255 / 0.11); --accent: #7a78e8; --accent-tint: #2a2a44;
+      --accent-soft: #5b59b8; --good: #4cd964; --warn: #ffb340; --bad: #ff6961;
+      --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; line-height: 1.65; font-size: 16.5px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .top {
+    border-bottom: 1px solid var(--hairline); background: var(--card);
+  }
+  .top-in {
+    max-width: 760px; margin: 0 auto; padding: 12px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: var(--ink); }
+  .brand span.mark {
+    width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--accent-soft)); color: #fff; font-size: 12px;
+  }
+  .top a.app { font-size: 13.5px; font-weight: 600; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 40px 22px 80px; }
+
+  .kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.12; letter-spacing: -0.02em; font-weight: 800; margin: 0 0 14px; text-wrap: balance; }
+  .meta { font-size: 13.5px; color: var(--ink-3); margin-bottom: 30px; }
+
+  .abstract {
+    background: var(--card); border: 1px solid var(--hairline); border-left: 3px solid var(--accent);
+    border-radius: 14px; padding: 20px 22px; margin: 0 0 8px; box-shadow: var(--shadow);
+  }
+  .abstract h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .abstract p { margin: 0; font-size: 15.5px; color: var(--ink-2); }
+  .keywords { font-size: 13px; color: var(--ink-3); margin: 14px 0 0; }
+  .keywords b { color: var(--ink-2); font-weight: 600; }
+
+  h2.sec { font-size: 24px; letter-spacing: -0.015em; font-weight: 800; margin: 46px 0 12px; text-wrap: balance; }
+  h2.sec .n { color: var(--accent); margin-right: 8px; }
+  h3 { font-size: 17.5px; font-weight: 700; margin: 28px 0 8px; }
+  p { margin: 12px 0; }
+  p, li { color: var(--ink); }
+  .note { font-size: 14px; color: var(--ink-2); }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  li::marker { color: var(--accent); font-weight: 600; }
+  strong { font-weight: 700; }
+  sup a { font-size: 11px; font-weight: 700; padding: 0 1px; }
+
+  figure { margin: 26px 0; }
+  figcaption { font-size: 13px; color: var(--ink-3); margin-top: 10px; }
+  figcaption b { color: var(--ink-2); }
+
+  .figbox {
+    background: var(--card); border: 1px solid var(--hairline); border-radius: 16px;
+    padding: 22px; box-shadow: var(--shadow);
+  }
+  .bars { display: grid; gap: 13px; }
+  .brow { display: grid; grid-template-columns: minmax(150px, 220px) 1fr 64px; gap: 12px; align-items: center; }
+  .brow .lbl { font-size: 13px; font-weight: 600; color: var(--ink-2); line-height: 1.3; }
+  .brow .val { font-size: 13.5px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .track { height: 13px; border-radius: 5px; background: var(--hairline); overflow: hidden; }
+  .fill { height: 100%; border-radius: 5px 4px 4px 5px; background: var(--accent-soft); }
+  .brow.hi .fill { background: var(--accent); }
+  @media (max-width: 540px) { .brow { grid-template-columns: 1fr 60px; } .brow .track { grid-column: 1 / -1; } }
+
+  .tblwrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--hairline); box-shadow: var(--shadow); background: var(--card); margin: 26px 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+  caption { text-align: left; font-size: 13px; color: var(--ink-3); padding: 14px 16px 4px; }
+  th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  tr:last-child td { border-bottom: none; }
+  td.pat { font-weight: 700; white-space: nowrap; }
+  td .src { color: var(--ink-3); font-size: 12.5px; display: block; }
+
+  .callout {
+    background: var(--accent-tint); border-radius: 14px; padding: 16px 20px; margin: 22px 0;
+    font-size: 15px;
+  }
+  .callout.warn { background: color-mix(in srgb, var(--warn) 12%, var(--surface)); }
+
+  .refs { font-size: 14px; color: var(--ink-2); }
+  .refs li { margin: 8px 0; }
+  footer { max-width: 760px; margin: 0 auto; padding: 0 22px 60px; font-size: 13px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <span class="brand"><span class="mark">✦</span>Stellas Research</span>
+    <a class="app" href="./">← в приложение</a>
+  </div>
+</div>
+
+<main>
+  <p class="kicker">Обзорное исследование · июль 2026</p>
+  <h1>Почему из языковых приложений не&nbsp;уходят: маркетинг, удержание и психологические паттерны</h1>
+  <p class="meta">Проект Stellas · подготовлено по открытым источникам: отчётам компаний, кейс-стади роста и академическим публикациям 2021–2026 гг.</p>
+
+  <div class="abstract">
+    <h2>Аннотация</h2>
+    <p>
+      Мы разобрали, как лидеры рынка изучения языков привлекают пользователей и почему те
+      возвращаются каждый день. Три вывода. Первый: главный канал привлечения — не реклама,
+      а сам продукт и развлекательный контент вокруг него; классические рефералки почти
+      не работают (+3% новых пользователей у Duolingo). Второй: удержание строится на
+      небольшом наборе механик с измеренным эффектом — стрик после 7 дней повышает шанс
+      возвращения в 2,4–3,6 раза, лиги добавили 17% времени занятий, «заморозка стрика»
+      снизила отток на 21%. Третий: в основе этих механик лежат хорошо изученные
+      психологические эффекты — страх потери, петля привычки, переменные награды,
+      социальное сравнение. Для Stellas мы формулируем, какие паттерны стоит повторить,
+      в каком порядке и где проходит этическая граница.
+    </p>
+    <p class="keywords"><b>Ключевые слова:</b> удержание, геймификация, стрик, интервальные повторения, петля привычки, страх потери, EdTech</p>
+  </div>
+
+  <h2 class="sec"><span class="n">1.</span>Введение</h2>
+  <p>
+    Приложения для изучения языков решают странную задачу: их пользователь получает пользу,
+    только если возвращается сотни дней подряд, — а привычки в среднем формируются около
+    двух месяцев. Поэтому конкуренция здесь идёт не за установку, а за 30-й день жизни
+    пользователя: каждый пункт удержания к этому дню напрямую растит и обучение, и выручку<sup><a href="#ref-adapty">[9]</a></sup>.
+  </p>
+  <p>Мы искали ответы на три вопроса:</p>
+  <ol>
+    <li>Как конкуренты <strong>привлекают</strong> пользователей и что из этого реально работает?</li>
+    <li>Почему пользователи <strong>остаются</strong> — какие механики дают измеримый эффект?</li>
+    <li>Какие <strong>психологические паттерны</strong> стоят за этими механиками и как повторить их этично?</li>
+  </ol>
+
+  <h2 class="sec"><span class="n">2.</span>Метод</h2>
+  <p>
+    Это обзорное (кабинетное) исследование. Мы опирались на три типа источников:
+    публичную отчётность и статистику компаний (Duolingo как самый прозрачный лидер —
+    130+ млн MAU, следующий-день-удержание 55%<sup><a href="#ref-sq">[1]</a></sup>);
+    кейс-стади роста от бывших сотрудников с результатами конкретных экспериментов<sup><a href="#ref-lenny">[2]</a></sup>;
+    академические обзоры эффективности геймификации в обучении языкам за 2021–2025 гг.<sup><a href="#ref-sys">[7]</a>, <a href="#ref-exp">[8]</a></sup>.
+    Числа из блогов компаний мы приводим как утверждения источника, а не как проверенный факт —
+    это ограничение метода (см. раздел 6).
+  </p>
+
+  <h2 class="sec"><span class="n">3.</span>Как работает маркетинг конкурентов</h2>
+  <h3>3.1. Продукт — главный канал</h3>
+  <p>
+    Рост Duolingo с 2018 по 2022 год (DAU ×4,5) произошёл почти без платной рекламы: команда
+    прямо называет своим каналом «product-led growth» — рост через сам продукт<sup><a href="#ref-lenny">[2]</a></sup>.
+    Показательно, что классическая реферальная программа («пригласи друга — получи премиум»),
+    скопированная у Uber, дала лишь <strong>+3% новых пользователей</strong> и была признана
+    неудачей<sup><a href="#ref-lenny">[2]</a></sup>. Люди приводят друзей не за бонус, а потому что
+    хвастаются стриком и результатом — сарафан запускается механиками удержания, а не скидками.
+  </p>
+  <h3>3.2. Развлекательный бренд вместо рекламы</h3>
+  <p>
+    Второй канал — «социальные сети как шоу». В 2021 году Duolingo отдал TikTok-аккаунт
+    молодой команде, которая сделала маскота — сову Duo — «неадекватным» комиком: мемы,
+    тренды, страдания совы из-за пропущенных уроков. Аккаунт вырос в один из самых цитируемых
+    брендовых аккаунтов мира, а CMO компании называет ежедневный постинг
+    «драйвером удержания»: контент развлекает текущих пользователей и бесплатно приводит
+    новых<sup><a href="#ref-drum">[3]</a>, <a href="#ref-rival">[4]</a></sup>.
+    Важная деталь: юмор строится на самой боли продукта («ты пропустил урок») — то есть
+    даже мемы напоминают о ежедневном занятии.
+  </p>
+  <h3>3.3. Что из этого следует</h3>
+  <ul>
+    <li>Бюджет на перформанс-рекламу на старте почти бессмыслен: у категории низкая цена подписки и конверсия 2–8%<sup><a href="#ref-adapty">[9]</a></sup> — экономика сходится только на органике.</li>
+    <li>Персонаж + короткие видео о «боли» изучения языка — самый дешёвый воспроизводимый канал.</li>
+    <li>Рефералку стоит строить не как скидку, а как совместную механику (челленджи с другом, общий стрик).</li>
+  </ul>
+
+  <h2 class="sec"><span class="n">4.</span>Почему люди остаются: механики и их измеренный эффект</h2>
+  <p>
+    Ниже — механики, для которых есть опубликованные числа. Это не «список фич», а результаты
+    экспериментов на десятках миллионов пользователей.
+  </p>
+
+  <figure>
+    <div class="figbox">
+      <div class="bars">
+        <div class="brow hi">
+          <span class="lbl">Стрик ≥ 7 дней: шанс вернуться завтра</span>
+          <div class="track"><div class="fill" style="width:96%"></div></div>
+          <span class="val">×2,4–3,6</span>
+        </div>
+        <div class="brow">
+          <span class="lbl">Лиги и таблицы лидеров: время занятий</span>
+          <div class="track"><div class="fill" style="width:34%"></div></div>
+          <span class="val">+17%</span>
+        </div>
+        <div class="brow">
+          <span class="lbl">«Заморозка стрика»: отток рискующих его потерять</span>
+          <div class="track"><div class="fill" style="width:42%"></div></div>
+          <span class="val">−21%</span>
+        </div>
+        <div class="brow">
+          <span class="lbl">Виджет со стриком на экране телефона: вовлечённость</span>
+          <div class="track"><div class="fill" style="width:80%"></div></div>
+          <span class="val">+60%</span>
+        </div>
+        <div class="brow">
+          <span class="lbl">Оптимизация удержания 2019–2022: дневной отток ядра</span>
+          <div class="track"><div class="fill" style="width:56%"></div></div>
+          <span class="val">−40%</span>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Рис. 1.</b> Опубликованные эффекты механик удержания Duolingo. Источники: [1], [2], [5], [6]. Проценты несопоставимы между собой напрямую — это эффекты разных метрик.</figcaption>
+  </figure>
+
+  <h3>4.1. Стрик — центральная механика</h3>
+  <p>
+    Стрик (число дней занятий подряд) — самый сильный из известных рычагов: пользователи
+    со стриком от 7 дней возвращаются в 2,4–3,6 раза чаще, а больше половины дневной
+    аудитории Duolingo сегодня держит стрик 7+ дней<sup><a href="#ref-sq">[1]</a>, <a href="#ref-sensor">[5]</a></sup>.
+    Вокруг него построена целая экосистема: напоминание «стрик сгорит через N часов»,
+    платная «заморозка», виджет на домашнем экране, календарь стрика. Каждый элемент
+    усиливает главное чувство — «я столько вложил, нельзя потерять».
+  </p>
+  <h3>4.2. Лиги — соревнование с чужими</h3>
+  <p>
+    Недельные лиги (30 человек, топ поднимается выше, низ вылетает) добавили 17% времени
+    занятий и втрое увеличили число сверхвовлечённых пользователей<sup><a href="#ref-lenny">[2]</a></sup>.
+    Академические обзоры подтверждают эффект соревнования на краткосрочную вовлечённость,
+    но фиксируют и цену: у части учеников таблицы лидеров вызывают тревожность<sup><a href="#ref-sys">[7]</a></sup> —
+    поэтому соревнование должно быть опциональным слоем, а не условием прогресса.
+  </p>
+  <h3>4.3. Уведомления — точные, а не частые</h3>
+  <p>
+    Пуш-уведомления дали Duolingo «десятки малых и средних побед», складывающихся в
+    заметный рост DAU год за годом<sup><a href="#ref-lenny">[2]</a></sup>. Работают не количество,
+    а точность (напоминание в привычное время занятия, «стрик под угрозой») и тон —
+    та самая «пассивно-агрессивная сова» из мемов. Половина следующего-дня-удержания
+    (55%<sup><a href="#ref-sq">[1]</a></sup>) делается именно триггерами возврата.
+  </p>
+  <h3>4.4. Отрицательный результат — тоже результат</h3>
+  <p>
+    Механики, скопированные без понимания мотивации, не работают: счётчик ходов в духе
+    мобильных игр-головоломок дал <strong>ноль</strong> изменений удержания<sup><a href="#ref-lenny">[2]</a></sup>.
+    Урок: паттерн работает, только когда сцеплен с реальной мотивацией пользователя
+    (выучить язык), а не существует сам по себе.
+  </p>
+
+  <h2 class="sec"><span class="n">5.</span>Психологические паттерны: что под капотом</h2>
+  <p>
+    Все перечисленные механики — прикладные версии небольшого набора эффектов из
+    поведенческой психологии. Сводим их в таблицу вместе с тем, как их использует
+    (или может использовать) Stellas.
+  </p>
+
+  <div class="tblwrap">
+    <table>
+      <caption><b>Табл. 1.</b> Паттерны, их научная основа и реализация</caption>
+      <thead>
+        <tr><th>Паттерн</th><th>Суть и основа</th><th>У конкурентов</th><th>В Stellas</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="pat">Страх потери<span class="src">Канеман и Тверски, теория перспектив</span></td>
+          <td>Боль от потери примерно вдвое сильнее радости от находки того же размера</td>
+          <td>Стрик и его «заморозка», сгорающие бонусы</td>
+          <td>Стрик уже есть; добавить заморозку и напоминание «стрик под угрозой»</td>
+        </tr>
+        <tr>
+          <td class="pat">Петля привычки<span class="src">Фогг; Эяль, модель Hooked</span></td>
+          <td>Триггер → действие → награда → вклад; повторение делает запуск автоматическим</td>
+          <td>Пуш → урок → XP и праздник → растущий профиль</td>
+          <td>Триггер естественный: пуш точно в срок SRS-повторения — «слова ждут»</td>
+        </tr>
+        <tr>
+          <td class="pat">Переменная награда<span class="src">Скиннер, оперантное научение</span></td>
+          <td>Непредсказуемая награда удерживает сильнее фиксированной</td>
+          <td>Сундуки, случайные бонусы XP, юмор персонажей</td>
+          <td>Сдержанно: разные типы упражнений и «неожиданные» фразы-похвалы</td>
+        </tr>
+        <tr>
+          <td class="pat">Градиент цели<span class="src">Халл; Кивец и соавт.</span></td>
+          <td>Чем ближе цель, тем быстрее к ней движутся; видимый прогресс мотивирует</td>
+          <td>Прогресс-бары везде, «осталось 2 урока»</td>
+          <td>Кольцо модуля 43%, «3 из 6 пройдено», прогресс сессии — уже реализовано</td>
+        </tr>
+        <tr>
+          <td class="pat">Социальное сравнение<span class="src">Фестингер</span></td>
+          <td>Люди оценивают себя относительно других</td>
+          <td>Лиги, таблицы друзей</td>
+          <td>Фаза 3: опциональные лиги и челленджи с другом</td>
+        </tr>
+        <tr>
+          <td class="pat">Последовательность<span class="src">Чалдини, обязательство</span></td>
+          <td>Публично выбранная цель заставляет ей соответствовать</td>
+          <td>Выбор дневной цели при онбординге</td>
+          <td>Настройка «новых слов в день» уже есть; вынести в онбординг</td>
+        </tr>
+        <tr>
+          <td class="pat">Эффект вклада<span class="src">Эффект владения; IKEA-эффект</span></td>
+          <td>Ценим то, во что вложились; накопленное жалко бросить</td>
+          <td>Профиль: XP, ачивки, выученные слова, аватары</td>
+          <td>Личный словарь и статистика — «мои 500 слов» как главный экран вклада</td>
+        </tr>
+        <tr>
+          <td class="pat">Эффект Зейгарник<span class="src">Зейгарник, незавершённые действия</span></td>
+          <td>Незакрытые задачи запоминаются и «зудят»</td>
+          <td>«Урок пройден на 80%», незакрытый сундук</td>
+          <td>Показывать начатый и незаконченный юнит на главном экране</td>
+        </tr>
+        <tr>
+          <td class="pat">Интервальные повторения<span class="src">Эббингауз; эффект интервала</span></td>
+          <td>Повторение на грани забывания закрепляет след памяти</td>
+          <td>Anki (FSRS); у массовых приложений — упрощённо</td>
+          <td>Полноценный SM-2 уже в продукте — честнее большинства конкурентов</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    Академическая рамка: систематические обзоры 2021–2025 гг. подтверждают, что игровые
+    механики (очки, прогресс, активное припоминание, повторение) значимо улучшают мотивацию
+    и запоминание лексики; лучший эффект даёт сочетание соревновательных и кооперативных
+    элементов с классическими методами запоминания<sup><a href="#ref-sys">[7]</a>, <a href="#ref-exp">[8]</a></sup>.
+  </p>
+
+  <h2 class="sec"><span class="n">6.</span>Как сделать так же в Stellas — и где граница</h2>
+  <h3>6.1. Дорожная карта по данным</h3>
+  <ol>
+    <li><strong>Пуш в момент срока SRS</strong> — наш триггер честнее чужих: мы зовём, когда повторение реально нужно памяти, а не «просто зайди».</li>
+    <li><strong>Экосистема стрика</strong>: заморозка (−21% оттока у конкурента), виджет (+60% вовлечённости), календарь. Самый дешёвый рычаг на единицу эффекта.</li>
+    <li><strong>Дневная цель в онбординге</strong> — обязательство + градиент цели, у нас уже наполовину готово.</li>
+    <li><strong>Экран вклада</strong>: «ваши N слов, M дней, K минут» — эффект владения из данных, которые уже считаем.</li>
+    <li><strong>Опциональные лиги</strong> — только после базы: +17% времени у конкурента, но с оглядкой на тревожность (см. 6.2).</li>
+    <li><strong>Маркетинг</strong>: персонаж-звезда ✦, короткие видео о «боли» изучения английского, посты из контента приложения. Не тратить на платную рекламу до устойчивого D30.</li>
+  </ol>
+  <h3>6.2. Этическая граница</h3>
+  <div class="callout warn">
+    Те же паттерны, что помогают учиться, умеют и вредить: стрик ради стрика рождает тревожность,
+    переменные награды — залипание без обучения. Мы принимаем три правила:
+    <strong>(1)</strong> каждая механика должна усиливать обучение, а не подменять его —
+    урок «нулевого» счётчика ходов; <strong>(2)</strong> давление потери всегда смягчается
+    (заморозка, «стрик болел — не сгорел»); <strong>(3)</strong> соревнование — опция,
+    выключенная по умолчанию для тех, кому оно мешает.
+  </div>
+
+  <h2 class="sec"><span class="n">7.</span>Ограничения</h2>
+  <ul>
+    <li>Ключевые числа (×2,4–3,6, +17%, −21%, +60%) опубликованы самими компаниями и не проходили независимую проверку.</li>
+    <li>Эффекты измерены на аудитории Duolingo — перенос на другой продукт и рынок требует собственных A/B-тестов.</li>
+    <li>Академические обзоры фиксируют пользу геймификации для мотивации и лексики, но реже — для долгосрочного владения языком.</li>
+  </ul>
+
+  <h2 class="sec"><span class="n">8.</span>Выводы</h2>
+  <p>
+    Удержание в языковых приложениях — это инженерия, а не магия: полдюжины механик
+    с измеренным эффектом, построенных на классических психологических паттернах,
+    и маркетинг, в котором продукт и юмор заменяют рекламный бюджет. Для Stellas
+    порядок действий очевиден: сначала триггеры и экосистема стрика поверх честного
+    SRS, затем вклад и цели, и только потом — социальные механики. Копировать стоит
+    причины, по которым механики работают, а не их внешний вид — счётчик ходов
+    это уже доказал.
+  </p>
+
+  <h2 class="sec"><span class="n">9.</span>Источники</h2>
+  <ol class="refs">
+    <li id="ref-sq"><a href="https://sqmagazine.co.uk/duolingo-statistics/" target="_blank" rel="noopener">Duolingo Statistics 2026: Users, Revenue, Engagement — SQ Magazine</a></li>
+    <li id="ref-lenny"><a href="https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth" target="_blank" rel="noopener">Mazal J. How Duolingo reignited user growth — Lenny's Newsletter</a></li>
+    <li id="ref-drum"><a href="https://www.thedrum.com/news/duolingo-s-tiktok-mastermind-its-unhinged-social-strategy-and-killing-its-mascot" target="_blank" rel="noopener">Duolingo's TikTok mastermind on its 'unhinged' social strategy — The Drum</a></li>
+    <li id="ref-rival"><a href="https://www.rivaliq.com/blog/duolingo-tiktok-marketing-strategy/" target="_blank" rel="noopener">The Secrets Behind Duolingo's TikTok Marketing Strategy — Rival IQ</a></li>
+    <li id="ref-sensor"><a href="https://sensortower.com/blog/duolingo-streak-feature-app-engagement-growth" target="_blank" rel="noopener">Duolingo's 'Streak' Feature: Driving App Engagement — Sensor Tower</a></li>
+    <li id="ref-orizon"><a href="https://www.orizon.co/blog/duolingos-gamification-secrets" target="_blank" rel="noopener">Duolingo's Gamification Secrets: How Streaks & XP Boost Engagement — Orizon</a></li>
+    <li id="ref-sys"><a href="https://rsisinternational.org/journals/ijriss/uploads/vol10-iss1-pg1802-1812-202601_pdf.pdf" target="_blank" rel="noopener">The Effectiveness of Gamification Mechanics on Vocabulary Retention: A Systematic Literature Review 2021–2025 — IJRISS</a></li>
+    <li id="ref-exp"><a href="https://www.researchgate.net/publication/386068382_The_Impact_of_Gamification_on_Motivation_and_Retention_in_Language_Learning_An_Experimental_Study_Using_a_Gamified_Language_Learning_Application" target="_blank" rel="noopener">The Impact of Gamification on Motivation and Retention in Language Learning: An Experimental Study — ResearchGate</a></li>
+    <li id="ref-adapty"><a href="https://adapty.io/blog/education-app-subscription-benchmarks/" target="_blank" rel="noopener">In-app subscription benchmarks for Education apps — Adapty</a></li>
+    <li id="ref-hooked"><a href="https://growthmethod.com/hooked-model/" target="_blank" rel="noopener">Nir Eyal's Hooked Model: Trigger, Action, Variable Reward, Investment — Growth Method</a></li>
+    <li id="ref-propel"><a href="https://www.trypropel.ai/resources/blogs/duolingo-customer-retention-strategy" target="_blank" rel="noopener">Duolingo's Customer Retention Strategy — Propel</a></li>
+  </ol>
+</main>
+
+<footer>
+  Stellas Research · июль 2026 · Демо приложения: <a href="./">stellasdeutsch-dev.github.io/eng-stellas</a>
+</footer>
+
+</body>
+</html>
