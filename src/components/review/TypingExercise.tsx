@@ -35,7 +35,7 @@ export function TypingExercise({ word, onGrade }: TypingExerciseProps) {
   return (
     <form onSubmit={onSubmit}>
       <div className="rounded-card bg-card px-5 py-10 text-center shadow-card ring-1 ring-black/[0.04]">
-        <p className="text-[13px] text-ink-secondary">Напишите слово по-английски</p>
+        <p className="text-[13px] text-ink-secondary">Напишите слово по-турецки</p>
         <p className="mt-3 text-[30px] font-bold leading-tight tracking-tight sm:text-[34px]">
           {word.translation}
         </p>
@@ -52,7 +52,7 @@ export function TypingExercise({ word, onGrade }: TypingExerciseProps) {
           autoCorrect="off"
           spellCheck={false}
           placeholder="Ваш ответ"
-          aria-label="Перевод на английский"
+          aria-label="Перевод на турецкий"
           className={`mt-7 w-full rounded-2xl border-2 bg-surface px-4 py-3.5 text-center text-[20px] font-semibold outline-none transition-colors placeholder:font-normal placeholder:text-ink-tertiary ${
             checked
               ? isCorrect
@@ -61,6 +61,12 @@ export function TypingExercise({ word, onGrade }: TypingExerciseProps) {
               : 'border-transparent focus:border-accent'
           }`}
         />
+
+        {!checked && (
+          <p className="mt-2.5 text-[12px] text-ink-tertiary">
+            Турецкие буквы можно не набирать: «gunaydin» засчитается как «günaydın»
+          </p>
+        )}
 
         {checked && !isCorrect && (
           <p className="mt-4 text-[15px]">

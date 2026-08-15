@@ -33,9 +33,9 @@ export function ChoiceExercise({ word, direction, onGrade }: ChoiceExerciseProps
   const options = useMemo(() => buildOptions(word), [word])
   const [picked, setPicked] = useState<string | null>(null)
 
-  const question = direction === 'en-ru' ? word.word : word.translation
+  const question = direction === 'target-native' ? word.word : word.translation
   const labelOf = (option: VocabWord) =>
-    direction === 'en-ru' ? option.translation : option.word
+    direction === 'target-native' ? option.translation : option.word
 
   const answered = picked !== null
   const isCorrect = picked === word.id
@@ -67,12 +67,12 @@ export function ChoiceExercise({ word, direction, onGrade }: ChoiceExerciseProps
     <div>
       <div className="rounded-card bg-card px-5 py-10 text-center shadow-card ring-1 ring-black/[0.04]">
         <p className="text-[13px] text-ink-secondary">
-          {direction === 'en-ru' ? 'Выберите перевод' : 'Как это будет по-английски?'}
+          {direction === 'target-native' ? 'Выберите перевод' : 'Как это будет по-турецки?'}
         </p>
         <p className="mt-3 text-[30px] font-bold leading-tight tracking-tight sm:text-[34px]">
           {question}
         </p>
-        {direction === 'en-ru' && (
+        {direction === 'target-native' && (
           <div className="mt-2 flex items-center justify-center gap-2">
             <span className="text-[15px] text-ink-tertiary">{word.transcription}</span>
             <SpeakButton text={word.word} className="size-8" />

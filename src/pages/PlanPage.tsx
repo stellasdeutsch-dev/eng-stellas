@@ -97,7 +97,7 @@ export default function PlanPage() {
     <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-10 lg:px-10">
       <PageHeader
         title="План"
-        subtitle={`Английский · ${user?.level ?? ''} Beginner`}
+        subtitle={`Турецкий · ${user?.level ?? ''} Beginner`}
         actions={
           // Стрик и очки уже есть в мобильной шапке — здесь показываем их только на десктопе
           <div className="hidden items-center gap-2.5 lg:flex">

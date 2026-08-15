@@ -28,12 +28,27 @@ export function formatDuration(ms: number): string {
   return `${minutes} мин ${String(seconds).padStart(2, '0')} сек`
 }
 
+// У турецкого алфавита шесть букв, которых нет на обычной раскладке.
+// Складываем их к латинским аналогам, чтобы «gunaydin» засчитывалось
+// наравне с «günaydın» — иначе новичок спотыкается не о язык, а о клавиатуру.
+const TURKISH_FOLD: Record<string, string> = {
+  ç: 'c',
+  ğ: 'g',
+  ı: 'i',
+  ö: 'o',
+  ş: 's',
+  ü: 'u',
+  â: 'a',
+  î: 'i',
+  û: 'u',
+}
+
 /** Приводит ответ пользователя к виду, пригодному для сравнения */
 export function normalizeAnswer(value: string): string {
   return value
-    .toLowerCase()
+    .toLocaleLowerCase('tr')
     .trim()
     .replace(/\s+/g, ' ')
-    .replace(/^(to|a|an|the)\s+/, '')
-    .replace(/[.,!?;:'"]/g, '')
+    .replace(/[.,!?;:'"’]/g, '')
+    .replace(/[çğıöşüâîû]/g, (ch) => TURKISH_FOLD[ch] ?? ch)
 }

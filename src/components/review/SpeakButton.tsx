@@ -14,8 +14,12 @@ export function SpeakButton({ text, className = '' }: SpeakButtonProps) {
   const speak = (e: React.MouseEvent) => {
     e.stopPropagation()
     const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = 'en-US'
+    utterance.lang = 'tr-TR'
     utterance.rate = 0.9
+    // Если в системе есть турецкий голос — берём его: чужой голос прочитает
+    // турецкое слово с неверным произношением и научит ошибке
+    const turkish = window.speechSynthesis.getVoices().find((v) => v.lang.startsWith('tr'))
+    if (turkish) utterance.voice = turkish
     window.speechSynthesis.cancel()
     window.speechSynthesis.speak(utterance)
   }

@@ -12,8 +12,11 @@ import {
 } from '@/lib/srs'
 
 export type ExerciseKind = 'flashcard' | 'choice' | 'typing'
-/** en-ru — показываем английское слово, ru-en — русский перевод */
-export type Direction = 'en-ru' | 'ru-en'
+/**
+ * target-native — показываем изучаемое слово (турецкое), ждём перевод;
+ * native-target — показываем русский перевод, ждём слово на изучаемом языке.
+ */
+export type Direction = 'target-native' | 'native-target'
 
 export interface QueueItem {
   wordId: string
@@ -98,17 +101,17 @@ function pickExercise(progress: CardProgress | undefined): {
   direction: Direction
 } {
   if (!progress || progress.state === 'new') {
-    return { exercise: 'flashcard', direction: 'en-ru' }
+    return { exercise: 'flashcard', direction: 'target-native' }
   }
   if (progress.state === 'learning' || progress.state === 'relearning') {
-    return { exercise: 'choice', direction: 'en-ru' }
+    return { exercise: 'choice', direction: 'target-native' }
   }
-  if (progress.repetitions < 2) return { exercise: 'choice', direction: 'ru-en' }
-  if (progress.repetitions < 4) return { exercise: 'flashcard', direction: 'en-ru' }
+  if (progress.repetitions < 2) return { exercise: 'choice', direction: 'native-target' }
+  if (progress.repetitions < 4) return { exercise: 'flashcard', direction: 'target-native' }
   // Зрелые слова чаще проверяем вводом, иногда — карточкой для разнообразия
   return Math.random() < 0.7
-    ? { exercise: 'typing', direction: 'ru-en' }
-    : { exercise: 'flashcard', direction: 'en-ru' }
+    ? { exercise: 'typing', direction: 'native-target' }
+    : { exercise: 'flashcard', direction: 'target-native' }
 }
 
 function toQueueItem(wordId: string, progress: CardProgress | undefined): QueueItem {

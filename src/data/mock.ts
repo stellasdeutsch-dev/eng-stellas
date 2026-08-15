@@ -30,7 +30,7 @@ export const mockModule: Module = {
       lessons: [
         {
           id: 'l1',
-          title: 'Greetings and introductions',
+          title: 'Merhaba ve tanışma',
           kind: 'vocabulary',
           kindLabel: 'Словарь',
           status: 'completed',
@@ -38,7 +38,7 @@ export const mockModule: Module = {
         },
         {
           id: 'l2',
-          title: 'Telling your age',
+          title: 'Kaç yaşındasın?',
           kind: 'speaking',
           kindLabel: 'Говорение',
           status: 'completed',
@@ -46,7 +46,7 @@ export const mockModule: Module = {
         },
         {
           id: 'l3',
-          title: 'Where are you from?',
+          title: 'Nerelisin?',
           kind: 'vocabulary',
           kindLabel: 'Словарь',
           status: 'completed',
@@ -54,7 +54,7 @@ export const mockModule: Module = {
         },
         {
           id: 'l4',
-          title: 'Day by day',
+          title: 'Günlük hayat',
           kind: 'grammar',
           kindLabel: 'Грамматика',
           status: 'in_progress',
@@ -62,7 +62,7 @@ export const mockModule: Module = {
         },
         {
           id: 'l5',
-          title: 'Going places',
+          title: 'Yol tarifi',
           kind: 'listening',
           kindLabel: 'Аудирование',
           status: 'available',
@@ -70,7 +70,7 @@ export const mockModule: Module = {
         },
         {
           id: 'l6',
-          title: 'Check yourself',
+          title: 'Kendini test et',
           kind: 'test',
           kindLabel: 'Тест',
           status: 'locked',
@@ -100,7 +100,7 @@ export const mockModule: Module = {
         },
         {
           id: 'l9',
-          title: 'Глагол to be',
+          title: 'Личные окончания',
           kind: 'grammar',
           kindLabel: 'Грамматика',
           status: 'in_progress',
@@ -128,9 +128,9 @@ export const mockModule: Module = {
 }
 
 export const mockCourses: Course[] = [
-  { id: 'c1', language: 'Английский', level: 'A1', progress: 50, color: 'blue' },
-  { id: 'c2', language: 'Итальянский', level: 'B1', progress: 80, color: 'pink' },
-  { id: 'c3', language: 'Турецкий', level: 'A0', progress: 8, color: 'orange' },
+  { id: 'c1', language: 'Турецкий', level: 'A1', progress: 50, color: 'blue' },
+  { id: 'c2', language: 'Английский', level: 'B1', progress: 80, color: 'pink' },
+  { id: 'c3', language: 'Итальянский', level: 'A0', progress: 8, color: 'orange' },
 ]
 
 export const mockWeeklyReport: WeeklyReport = {

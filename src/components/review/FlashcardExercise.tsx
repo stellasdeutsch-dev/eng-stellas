@@ -47,8 +47,8 @@ export function FlashcardExercise({
   onGrade,
 }: FlashcardExerciseProps) {
   const [revealed, setRevealed] = useState(isNew)
-  const front = direction === 'en-ru' ? word.word : word.translation
-  const back = direction === 'en-ru' ? word.translation : word.word
+  const front = direction === 'target-native' ? word.word : word.translation
+  const back = direction === 'target-native' ? word.translation : word.word
 
   // Пробел показывает перевод, цифры 1–4 ставят оценку
   useEffect(() => {
@@ -86,7 +86,7 @@ export function FlashcardExercise({
           {front}
         </p>
 
-        {direction === 'en-ru' && (
+        {direction === 'target-native' && (
           <div className="mt-2 flex items-center justify-center gap-2">
             <span className="text-[15px] text-ink-tertiary">{word.transcription}</span>
             <SpeakButton text={word.word} className="size-8" />
