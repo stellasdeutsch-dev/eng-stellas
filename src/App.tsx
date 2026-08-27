@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { PageSpinner } from '@/components/ui/PageSpinner'
+import { useReviewStore } from '@/store/useReviewStore'
 
 // Каждая страница — отдельный чанк: первый экран грузится быстро,
 // остальные подтягиваются по мере навигации.
@@ -16,6 +17,13 @@ const ProfilePage = lazy(() => import('@/pages/ProfilePage'))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 
 export default function App() {
+  const syncStreak = useReviewStore((s) => s.syncStreak)
+
+  // При запуске проверяем, не пропущен ли день: заморозка спасает серию
+  useEffect(() => {
+    syncStreak()
+  }, [syncStreak])
+
   return (
     <Routes>
       <Route element={<AppLayout />}>

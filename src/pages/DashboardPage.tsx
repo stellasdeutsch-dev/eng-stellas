@@ -1,26 +1,27 @@
+import { useMemo } from 'react'
 import {
-  BookMarked,
-  BookOpenCheck,
   CalendarCheck,
   ChevronRight,
   Eye,
   Gift,
+  GraduationCap,
   ListChecks,
-  MessageSquareText,
+  Repeat,
+  Sparkles,
   Trophy,
   UserRound,
 } from 'lucide-react'
-import {
-  useCourses,
-  useExperience,
-  useStudyTime,
-  useUser,
-  useWeeklyReport,
-} from '@/api/endpoints'
+import { useCourses, useStudyTime, useUser, useWeeklyReport } from '@/api/endpoints'
+import { StreakCard } from '@/components/dashboard/StreakCard'
 import { Card } from '@/components/ui/Card'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PageSpinner } from '@/components/ui/PageSpinner'
 import { ProgressRing } from '@/components/ui/ProgressRing'
+import { useStreak } from '@/hooks/useStreak'
+import { isMature } from '@/lib/srs'
+import { weeklyXp } from '@/lib/stats'
+import { lastDays, weekdayShort } from '@/lib/streak'
+import { useReviewStore } from '@/store/useReviewStore'
 import type { Course } from '@/types'
 
 const courseGradients: Record<Course['color'], string> = {
@@ -79,8 +80,6 @@ function CourseCards() {
   )
 }
 
-const DAY_LABELS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
-
 interface TileProps {
   icon: React.ElementType
   label: string
@@ -101,13 +100,27 @@ function Tile({ icon: Icon, label, children }: TileProps) {
 
 function WeeklyReport() {
   const { data: report } = useWeeklyReport()
+  const { activeDays } = useStreak()
+  const progressMap = useReviewStore((s) => s.progress)
+  const totals = useReviewStore((s) => s.totals)
+
+  const words = useMemo(() => {
+    const entries = Object.values(progressMap)
+    const mastered = entries.filter(isMature).length
+    return { studied: entries.length, mastered, learning: entries.length - mastered }
+  }, [progressMap])
+
+  const week = lastDays(7)
+  const activeThisWeek = week.filter((d) => activeDays.has(d)).length
+
   if (!report) return null
 
+  // Реальные показатели из прогресса пользователя
   const numberTiles = [
-    { icon: Eye, label: 'Просмотрено слов', value: report.wordsSeen },
-    { icon: MessageSquareText, label: 'Изучено фраз', value: report.phrasesLearned },
-    { icon: BookOpenCheck, label: 'Пройдено уроков', value: report.lessonsCompleted },
-    { icon: BookMarked, label: 'Прочитано историй', value: report.storiesRead },
+    { icon: Repeat, label: 'Повторений всего', value: totals.reviewed },
+    { icon: Eye, label: 'Слов изучается', value: words.learning },
+    { icon: GraduationCap, label: 'Слов освоено', value: words.mastered },
+    { icon: Sparkles, label: 'Опыта всего', value: totals.xp },
   ]
 
   return (
@@ -116,16 +129,18 @@ function WeeklyReport() {
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Tile icon={CalendarCheck} label="Активные дни">
           <p className="text-[20px] font-bold tracking-tight sm:text-[22px]">
-            {report.activeDays.label}
+            {activeThisWeek} из 7
           </p>
           <div className="flex justify-between gap-1 sm:justify-start sm:gap-2">
-            {report.activeDays.completed.map((done, i) => (
-              <div key={DAY_LABELS[i]} className="flex flex-col items-center gap-1">
+            {week.map((day) => (
+              <div key={day} className="flex flex-col items-center gap-1">
                 <span className="text-[10px] font-medium text-ink-tertiary">
-                  {DAY_LABELS[i]}
+                  {weekdayShort(day)}
                 </span>
                 <span
-                  className={`size-[7px] rounded-full ${done ? 'bg-accent' : 'bg-black/10'}`}
+                  className={`size-[7px] rounded-full ${
+                    activeDays.has(day) ? 'bg-accent' : 'bg-black/10'
+                  }`}
                 />
               </div>
             ))}
@@ -170,17 +185,17 @@ function WeeklyReport() {
 }
 
 function ExperienceChart() {
-  const { data: points } = useExperience()
-  const { data: user } = useUser()
-  if (!points) return null
-  const max = Math.max(...points.map((p) => p.value))
+  const xpByDay = useReviewStore((s) => s.xpByDay)
+  const totals = useReviewStore((s) => s.totals)
+  const points = useMemo(() => weeklyXp(xpByDay), [xpByDay])
+  const max = Math.max(...points.map((p) => p.value), 1)
   return (
     <section className="mt-8 sm:mt-10">
       <SectionTitle>Полученный опыт</SectionTitle>
       <Card className="p-5 sm:p-6">
         <p className="text-[13px] font-medium text-ink-secondary">Всего опыта</p>
         <p className="mt-0.5 text-[26px] font-bold tracking-tight sm:text-[28px]">
-          {user ? user.totalXp.toLocaleString('ru-RU') : '…'}
+          {totals.xp.toLocaleString('ru-RU')}
           <span className="ml-1.5 text-[15px] font-medium text-ink-tertiary">очков</span>
         </p>
         <div className="mt-6 flex items-end gap-2 border-b border-hairline pb-0 sm:gap-4">
@@ -291,7 +306,7 @@ function StudyTimePanel() {
 
 function InvitePanel() {
   return (
-    <Card className="mt-5 p-5 sm:p-6">
+    <Card className="p-5 sm:p-6">
       <div className="flex size-11 items-center justify-center rounded-2xl bg-accent-tint">
         <Gift className="size-5 text-accent" strokeWidth={2} />
       </div>
@@ -345,7 +360,8 @@ export default function DashboardPage() {
           <WeeklyReport />
           <ExperienceChart />
         </div>
-        <div className="mt-8 xl:mt-0 xl:sticky xl:top-10">
+        <div className="mt-8 space-y-5 xl:mt-0 xl:sticky xl:top-10">
+          <StreakCard />
           <StudyTimePanel />
           <InvitePanel />
         </div>

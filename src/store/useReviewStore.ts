@@ -3,6 +3,12 @@ import { persist } from 'zustand/middleware'
 import { vocabulary } from '@/data/vocabulary'
 import { dayKey } from '@/lib/format'
 import {
+  computeStreak,
+  FREEZE_EARN_EVERY,
+  MAX_FREEZES,
+  missedDaysSince,
+} from '@/lib/streak'
+import {
   applyGrade,
   createProgress,
   isMature,
@@ -64,6 +70,14 @@ interface ReviewState {
   settings: Settings
   daily: DailyCounters
   totals: { reviewed: number; xp: number }
+  /** Дни, в которые пользователь занимался, — основа стрика */
+  studyDays: string[]
+  /** Пропущенные дни, спасённые заморозкой */
+  frozenDays: string[]
+  /** Сколько заморозок осталось */
+  freezes: number
+  /** Опыт по дням: из него строится график на дашборде */
+  xpByDay: Record<string, number>
   session: Session | null
 
   startSession: () => void
@@ -71,6 +85,8 @@ interface ReviewState {
   endSession: () => void
   setNewPerDay: (value: number) => void
   resetProgress: () => void
+  /** Проверяет пропуски и тратит заморозки — вызывается при запуске приложения */
+  syncStreak: () => void
 }
 
 const XP_BY_GRADE: Record<Grade, number> = { again: 2, hard: 6, good: 10, easy: 12 }
@@ -125,6 +141,10 @@ export const useReviewStore = create<ReviewState>()(
       settings: { newPerDay: 10, sessionSize: 20 },
       daily: emptyDaily(),
       totals: { reviewed: 0, xp: 0 },
+      studyDays: [],
+      frozenDays: [],
+      freezes: 2,
+      xpByDay: {},
       session: null,
 
       startSession: () => {
@@ -219,6 +239,22 @@ export const useReviewStore = create<ReviewState>()(
         }
 
         const daily = currentDaily(state.daily)
+        const today = dayKey()
+        const xpGained = XP_BY_GRADE[grade]
+
+        // Первый ответ за день продлевает стрик; за каждую полную неделю
+        // серии начисляем заморозку — она спасёт будущий пропуск
+        const firstAnswerToday = !state.studyDays.includes(today)
+        const studyDays = firstAnswerToday
+          ? [...state.studyDays, today]
+          : state.studyDays
+        let freezes = state.freezes
+        if (firstAnswerToday) {
+          const { current } = computeStreak([...studyDays, ...state.frozenDays], today)
+          if (current > 0 && current % FREEZE_EARN_EVERY === 0) {
+            freezes = Math.min(MAX_FREEZES, freezes + 1)
+          }
+        }
 
         set({
           progress: { ...state.progress, [item.wordId]: after },
@@ -230,10 +266,30 @@ export const useReviewStore = create<ReviewState>()(
           },
           totals: {
             reviewed: state.totals.reviewed + 1,
-            xp: state.totals.xp + XP_BY_GRADE[grade],
+            xp: state.totals.xp + xpGained,
           },
+          studyDays,
+          freezes,
+          xpByDay: { ...state.xpByDay, [today]: (state.xpByDay[today] ?? 0) + xpGained },
           session: { ...session, queue, stats },
         })
+      },
+
+      syncStreak: () => {
+        const { studyDays, frozenDays, freezes } = get()
+        const active = [...studyDays, ...frozenDays].sort()
+        const last = active[active.length - 1]
+        if (!last) return
+
+        const missed = missedDaysSince(last)
+        // Заморозка спасает серию, только если её хватает на все пропуски:
+        // иначе стрик всё равно прервался и тратить её незачем
+        if (missed.length > 0 && missed.length <= freezes) {
+          set({
+            frozenDays: [...frozenDays, ...missed],
+            freezes: freezes - missed.length,
+          })
+        }
       },
 
       endSession: () => set({ session: null }),
@@ -246,6 +302,10 @@ export const useReviewStore = create<ReviewState>()(
           progress: {},
           daily: emptyDaily(),
           totals: { reviewed: 0, xp: 0 },
+          studyDays: [],
+          frozenDays: [],
+          freezes: 2,
+          xpByDay: {},
           session: null,
         }),
     }),
@@ -258,6 +318,10 @@ export const useReviewStore = create<ReviewState>()(
         settings: s.settings,
         daily: s.daily,
         totals: s.totals,
+        studyDays: s.studyDays,
+        frozenDays: s.frozenDays,
+        freezes: s.freezes,
+        xpByDay: s.xpByDay,
       }),
     },
   ),

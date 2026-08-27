@@ -30,7 +30,8 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    // Порт можно задать через PORT — иначе занятый 5173 блокирует запуск
+    port: Number(process.env.PORT) || 5173,
     // Прокси на будущий бэкенд: фронт ходит на /api, в dev запросы
     // уходят на локальный сервер, в проде — на тот же домен через reverse-proxy.
     proxy: {

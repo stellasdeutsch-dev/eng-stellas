@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { ChevronRight, Ellipsis, Flame, Sparkles, X } from 'lucide-react'
 import { useUser } from '@/api/endpoints'
+import { useStreak } from '@/hooks/useStreak'
 import {
   accountNav,
   learnNav,
@@ -13,6 +14,7 @@ import {
 // Верхняя панель на мобильных: живёт над скролл-контейнером, поэтому всегда видна.
 export function MobileTopBar() {
   const { data: user } = useUser()
+  const streak = useStreak()
   return (
     <header className="z-30 flex shrink-0 items-center justify-between border-b border-hairline bg-white/80 px-5 py-3 backdrop-blur-xl lg:hidden">
       <div className="flex items-center gap-2">
@@ -22,9 +24,18 @@ export function MobileTopBar() {
         <span className="text-[17px] font-bold tracking-tight">Stellas</span>
       </div>
       <div className="flex items-center gap-2">
-        <span className="flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-[13px] font-semibold">
-          <Flame className="size-3.5 text-orange" fill="currentColor" strokeWidth={0} />
-          {user?.streakDays ?? '–'}
+        <span
+          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-semibold ${
+            streak.atRisk ? 'bg-[#fff3e0] text-orange' : 'bg-surface'
+          }`}
+          title={streak.atRisk ? 'Серия сгорит в полночь' : 'Дней подряд'}
+        >
+          <Flame
+            className={streak.current > 0 ? 'size-3.5 text-orange' : 'size-3.5 text-ink-tertiary'}
+            fill={streak.current > 0 ? 'currentColor' : 'none'}
+            strokeWidth={streak.current > 0 ? 0 : 2}
+          />
+          {streak.current}
         </span>
         <NavLink
           to="/profile"

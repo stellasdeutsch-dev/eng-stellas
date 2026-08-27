@@ -4,6 +4,8 @@ import { Card } from '@/components/ui/Card'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PageSpinner } from '@/components/ui/PageSpinner'
 import { ProgressRing } from '@/components/ui/ProgressRing'
+import { useStreak } from '@/hooks/useStreak'
+import { useReviewStore } from '@/store/useReviewStore'
 import type { Lesson, LessonStatus } from '@/types'
 
 const nodeStyle: Record<LessonStatus, string> = {
@@ -87,6 +89,8 @@ function StatChip({
 export default function PlanPage() {
   const { data: module, isPending } = useCurrentModule()
   const { data: user } = useUser()
+  const streak = useStreak()
+  const totalXp = useReviewStore((s) => s.totals.xp)
 
   if (isPending || !module) return <PageSpinner />
 
@@ -101,12 +105,8 @@ export default function PlanPage() {
         actions={
           // Стрик и очки уже есть в мобильной шапке — здесь показываем их только на десктопе
           <div className="hidden items-center gap-2.5 lg:flex">
-            <StatChip icon={Flame} value={user?.streakDays ?? '–'} iconClassName="text-orange" />
-            <StatChip
-              icon={Star}
-              value={user ? `${Math.round(user.totalXp / 1000)}k` : '–'}
-              iconClassName="text-[#ffcc00]"
-            />
+            <StatChip icon={Flame} value={streak.current} iconClassName="text-orange" />
+            <StatChip icon={Star} value={totalXp} iconClassName="text-[#ffcc00]" />
           </div>
         }
       />
