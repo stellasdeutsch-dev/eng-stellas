@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { SpeakButton } from '@/components/review/SpeakButton'
+import { useSpeak } from '@/hooks/useSpeech'
+import { useReviewStore } from '@/store/useReviewStore'
 import { formatDelay, previewDelay, type CardProgress, type Grade } from '@/lib/srs'
 import type { Direction } from '@/store/useReviewStore'
 import type { VocabWord } from '@/types'
@@ -47,6 +49,14 @@ export function FlashcardExercise({
   onGrade,
 }: FlashcardExerciseProps) {
   const [revealed, setRevealed] = useState(isNew)
+  const autoSpeak = useReviewStore((s) => s.settings.autoSpeak)
+  const speak = useSpeak()
+
+  // Новое слово произносим сразу: первое впечатление должно быть звуковым
+  useEffect(() => {
+    if (isNew && autoSpeak && direction === 'target-native') speak(word.word)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [word.id])
   const front = direction === 'target-native' ? word.word : word.translation
   const back = direction === 'target-native' ? word.translation : word.word
 

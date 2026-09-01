@@ -68,6 +68,78 @@
   }
 }
 
+
+/* --- Тёмная тема ---
+   Токены переопределяются дважды: под системную настройку (если пользователь
+   не выбрал тему явно) и под явный выбор «Тёмная» в настройках. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+  --color-surface: #070c16;
+  --color-surface-2: #111a2c;
+  --color-surface-3: #1c2842;
+  --color-card: #0c1322;
+
+  --color-ink: #eef2f9;
+  --color-ink-secondary: #aab4c6;
+  --color-ink-tertiary: #6f7b91;
+  --color-hairline: rgb(255 255 255 / 0.08);
+
+  --color-accent: #3b8dff;
+  --color-accent-light: #6fb4ff;
+  --color-accent-strong: #5aa2ff;
+  --color-accent-tint: rgb(59 141 255 / 0.16);
+  --color-accent-tint-2: rgb(59 141 255 / 0.26);
+
+  --color-navy: #101a2e;
+  --color-navy-2: #16213a;
+  --color-navy-3: #182442;
+
+  --color-green-tint: rgb(29 181 106 / 0.18);
+  --color-red-tint: rgb(229 72 77 / 0.16);
+  --color-orange-tint: rgb(245 158 11 / 0.18);
+  --color-steel: #7f9fbd;
+  --color-steel-tint: rgb(127 159 189 / 0.2);
+  --color-bar-muted: #2c4a7c;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px rgb(0 0 0 / 0.35);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 28px 60px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 2px 8px rgb(0 0 0 / 0.4), 0 16px 44px rgb(0 0 0 / 0.5);
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-surface: #070c16;
+  --color-surface-2: #111a2c;
+  --color-surface-3: #1c2842;
+  --color-card: #0c1322;
+
+  --color-ink: #eef2f9;
+  --color-ink-secondary: #aab4c6;
+  --color-ink-tertiary: #6f7b91;
+  --color-hairline: rgb(255 255 255 / 0.08);
+
+  --color-accent: #3b8dff;
+  --color-accent-light: #6fb4ff;
+  --color-accent-strong: #5aa2ff;
+  --color-accent-tint: rgb(59 141 255 / 0.16);
+  --color-accent-tint-2: rgb(59 141 255 / 0.26);
+
+  --color-navy: #101a2e;
+  --color-navy-2: #16213a;
+  --color-navy-3: #182442;
+
+  --color-green-tint: rgb(29 181 106 / 0.18);
+  --color-red-tint: rgb(229 72 77 / 0.16);
+  --color-orange-tint: rgb(245 158 11 / 0.18);
+  --color-steel: #7f9fbd;
+  --color-steel-tint: rgb(127 159 189 / 0.2);
+  --color-bar-muted: #2c4a7c;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px rgb(0 0 0 / 0.35);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 28px 60px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 2px 8px rgb(0 0 0 / 0.4), 0 16px 44px rgb(0 0 0 / 0.5);
+  }
+
 html,
 body,
 #root {

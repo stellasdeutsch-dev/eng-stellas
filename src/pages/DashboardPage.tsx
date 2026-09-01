@@ -266,10 +266,12 @@ function ExperienceChart() {
 
 function StudyTimePanel() {
   const { data: time } = useStudyTime()
+  // Цель задаётся в настройках, а не приходит из мока
+  const goal = useReviewStore((s) => s.settings.goalMinutesPerDay)
   if (!time) return null
   const hours = Math.floor(time.todayMinutes / 60)
   const mins = time.todayMinutes % 60
-  const left = Math.max(time.goalMinutesPerDay - time.todayMinutes, 0)
+  const left = Math.max(goal - time.todayMinutes, 0)
   const diff = time.previousWeekMinutes - time.currentWeekMinutes
 
   const fmt = (m: number) => `${Math.floor(m / 60)} ч ${m % 60} мин`
@@ -279,7 +281,7 @@ function StudyTimePanel() {
       <h3 className="text-[17px] font-bold tracking-tight">Время занятий</h3>
       <div className="flex justify-center py-5">
         <ProgressRing
-          value={(time.todayMinutes / time.goalMinutesPerDay) * 100}
+          value={(time.todayMinutes / goal) * 100}
           size={150}
           strokeWidth={11}
           trackClassName="stroke-surface-3"
@@ -298,7 +300,7 @@ function StudyTimePanel() {
       <div className="flex justify-between border-b border-hairline pb-4 text-[13px]">
         <div>
           <p className="text-ink-secondary">Цель</p>
-          <p className="mt-0.5 font-semibold">{time.goalMinutesPerDay / 60} ч в день</p>
+          <p className="mt-0.5 font-semibold">{goal >= 60 ? `${goal / 60} ч` : `${goal} мин`} в день</p>
         </div>
         <div className="text-right">
           <p className="text-ink-secondary">Осталось</p>

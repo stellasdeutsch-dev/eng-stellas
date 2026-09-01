@@ -1,4 +1,12 @@
-import { CalendarClock, CheckCircle2, GraduationCap, Layers, Play } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import {
+  CalendarClock,
+  CheckCircle2,
+  ChevronRight,
+  GraduationCap,
+  Layers,
+  Play,
+} from 'lucide-react'
 import { Card } from '@/components/ui/Card'
 import { pluralWithCount } from '@/lib/format'
 import { formatDelay } from '@/lib/srs'
@@ -8,8 +16,6 @@ interface ReviewIntroProps {
   overview: ReviewOverview
   onStart: () => void
 }
-
-const NEW_PER_DAY_OPTIONS = [5, 10, 20]
 
 function StatTile({
   icon: Icon,
@@ -72,8 +78,6 @@ function Forecast({ forecast }: { forecast: ReviewOverview['forecast'] }) {
 
 export function ReviewIntro({ overview, onStart }: ReviewIntroProps) {
   const newPerDay = useReviewStore((s) => s.settings.newPerDay)
-  const setNewPerDay = useReviewStore((s) => s.setNewPerDay)
-  const resetProgress = useReviewStore((s) => s.resetProgress)
 
   const total = overview.dueNow + overview.newAvailable
   const nothingToDo = total === 0
@@ -137,40 +141,20 @@ export function ReviewIntro({ overview, onStart }: ReviewIntroProps) {
 
       <Forecast forecast={overview.forecast} />
 
-      <Card className="mt-4 p-5">
-        <h3 className="text-[15px] font-bold tracking-tight">Новых слов в день</h3>
-        <p className="mt-0.5 text-[13px] text-ink-secondary">
-          Чем больше новых слов, тем выше нагрузка на повторение в следующие дни
-        </p>
-        <div className="mt-4 flex gap-2 rounded-full bg-surface p-1">
-          {NEW_PER_DAY_OPTIONS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => setNewPerDay(option)}
-              className={`flex-1 rounded-full py-2 text-[14px] font-semibold transition-colors ${
-                newPerDay === option
-                  ? 'bg-card text-accent shadow-sm'
-                  : 'text-ink-secondary hover:text-ink'
-              }`}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-      </Card>
+      {/* Единственный источник правды по настройкам — страница «Настройки» */}
+      <Link
+        to="/settings"
+        className="mt-4 flex items-center justify-between rounded-card bg-card p-5 shadow-card ring-1 ring-hairline transition-colors hover:text-accent"
+      >
+        <span>
+          <span className="block text-[15px] font-semibold">Новых слов в день: {newPerDay}</span>
+          <span className="mt-0.5 block text-[13px] text-ink-secondary">
+            Норма, размер занятия и цель на день — в настройках
+          </span>
+        </span>
+        <ChevronRight className="size-5 shrink-0 text-ink-tertiary" />
+      </Link>
 
-      {overview.studied > 0 && (
-        <button
-          type="button"
-          onClick={() => {
-            if (window.confirm('Сбросить весь прогресс повторения слов?')) resetProgress()
-          }}
-          className="mt-5 w-full text-[13px] text-ink-tertiary transition-colors hover:text-red"
-        >
-          Сбросить прогресс
-        </button>
-      )}
     </div>
   )
 }

@@ -16,7 +16,7 @@ export function MobileTopBar() {
   const { data: user } = useUser()
   const streak = useStreak()
   return (
-    <header className="z-30 flex shrink-0 items-center justify-between border-b border-hairline bg-white/80 px-5 py-3 backdrop-blur-xl lg:hidden">
+    <header className="z-30 flex shrink-0 items-center justify-between border-b border-hairline bg-card/80 px-5 py-3 backdrop-blur-xl lg:hidden">
       <div className="flex items-center gap-2">
         <div className="flex size-7 items-center justify-center rounded-[9px] bg-navy">
           <Sparkles className="size-4 text-white" strokeWidth={2.2} />
@@ -174,7 +174,7 @@ export function MobileTabBar() {
 
   return (
     <>
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-hairline bg-white/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-hairline bg-card/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
         {learnNav.map((item) => (
           <TabLink key={item.to} item={item} />
         ))}

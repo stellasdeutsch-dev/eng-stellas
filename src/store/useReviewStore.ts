@@ -58,11 +58,20 @@ interface DailyCounters {
   correct: number
 }
 
-interface Settings {
+export type ThemeMode = 'system' | 'light' | 'dark'
+
+export interface Settings {
   /** Сколько новых слов вводить в день */
   newPerDay: number
   /** Максимум слов за одну сессию */
   sessionSize: number
+  /** Цель по минутам занятий в день — показывается на дашборде */
+  goalMinutesPerDay: number
+  /** Произносить новое слово сразу при показе карточки */
+  autoSpeak: boolean
+  /** voiceURI выбранного голоса; пусто — системный по умолчанию */
+  voiceURI: string
+  theme: ThemeMode
 }
 
 interface ReviewState {
@@ -84,7 +93,13 @@ interface ReviewState {
   submitGrade: (grade: Grade) => void
   endSession: () => void
   setNewPerDay: (value: number) => void
+  /** Точечно меняет одну настройку, не трогая остальные */
+  updateSettings: (patch: Partial<Settings>) => void
   resetProgress: () => void
+  /** Всё сохранённое состояние — для выгрузки в файл */
+  exportState: () => string
+  /** Возвращает текст ошибки, если файл не подошёл */
+  importState: (json: string) => string | null
   /** Проверяет пропуски и тратит заморозки — вызывается при запуске приложения */
   syncStreak: () => void
 }
@@ -138,7 +153,14 @@ export const useReviewStore = create<ReviewState>()(
   persist(
     (set, get) => ({
       progress: {},
-      settings: { newPerDay: 10, sessionSize: 20 },
+      settings: {
+        newPerDay: 10,
+        sessionSize: 20,
+        goalMinutesPerDay: 30,
+        autoSpeak: true,
+        voiceURI: '',
+        theme: 'system',
+      },
       daily: emptyDaily(),
       totals: { reviewed: 0, xp: 0 },
       studyDays: [],
@@ -296,6 +318,55 @@ export const useReviewStore = create<ReviewState>()(
 
       setNewPerDay: (value) =>
         set((s) => ({ settings: { ...s.settings, newPerDay: value } })),
+
+      updateSettings: (patch) =>
+        set((state) => ({ settings: { ...state.settings, ...patch } })),
+
+      exportState: () => {
+        const { progress, settings, daily, totals, studyDays, frozenDays, freezes, xpByDay } =
+          get()
+        return JSON.stringify(
+          {
+            app: 'stellas',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            state: { progress, settings, daily, totals, studyDays, frozenDays, freezes, xpByDay },
+          },
+          null,
+          2,
+        )
+      },
+
+      importState: (json) => {
+        let parsed: unknown
+        try {
+          parsed = JSON.parse(json)
+        } catch {
+          return 'Файл повреждён: это не JSON'
+        }
+        const data = parsed as { app?: string; state?: Record<string, unknown> }
+        if (data?.app !== 'stellas' || !data.state) {
+          return 'Это не файл выгрузки Stellas'
+        }
+        const st = data.state
+        if (typeof st.progress !== 'object' || st.progress === null) {
+          return 'В файле нет прогресса по словам'
+        }
+        const current = get()
+        set({
+          progress: st.progress as Record<string, CardProgress>,
+          // Настройки и счётчики берём из файла только если они там есть
+          settings: { ...current.settings, ...(st.settings as Partial<Settings> | undefined) },
+          daily: (st.daily as DailyCounters | undefined) ?? current.daily,
+          totals: (st.totals as { reviewed: number; xp: number } | undefined) ?? current.totals,
+          studyDays: (st.studyDays as string[] | undefined) ?? [],
+          frozenDays: (st.frozenDays as string[] | undefined) ?? [],
+          freezes: typeof st.freezes === 'number' ? st.freezes : current.freezes,
+          xpByDay: (st.xpByDay as Record<string, number> | undefined) ?? {},
+          session: null,
+        })
+        return null
+      },
 
       resetProgress: () =>
         set({

@@ -68,7 +68,7 @@ function ProfileCard() {
 // На мобильных её роль играет MobileNav (нижние вкладки + лист «Ещё»).
 export function Sidebar() {
   return (
-    <aside className="hidden w-[264px] shrink-0 flex-col border-r border-hairline bg-white/60 px-4 py-6 backdrop-blur-xl lg:flex">
+    <aside className="hidden w-[264px] shrink-0 flex-col border-r border-hairline bg-card/60 px-4 py-6 backdrop-blur-xl lg:flex">
       <div className="flex items-center gap-2.5 px-3">
         <div className="flex size-8 items-center justify-center rounded-[10px] bg-navy shadow-sm">
           <Sparkles className="size-[17px] text-white" strokeWidth={2.2} />
