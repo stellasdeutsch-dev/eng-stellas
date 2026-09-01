@@ -48,7 +48,7 @@ function ProfileCard() {
         }`
       }
     >
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#8683e6] text-[13px] font-semibold text-white">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-navy text-[13px] font-semibold text-white">
         {user ? `${user.firstName[0]}${user.lastName[0]}` : '…'}
       </div>
       <div className="min-w-0 flex-1">
@@ -70,7 +70,7 @@ export function Sidebar() {
   return (
     <aside className="hidden w-[264px] shrink-0 flex-col border-r border-hairline bg-white/60 px-4 py-6 backdrop-blur-xl lg:flex">
       <div className="flex items-center gap-2.5 px-3">
-        <div className="flex size-8 items-center justify-center rounded-[9px] bg-gradient-to-br from-accent to-[#8683e6] shadow-sm">
+        <div className="flex size-8 items-center justify-center rounded-[10px] bg-navy shadow-sm">
           <Sparkles className="size-[17px] text-white" strokeWidth={2.2} />
         </div>
         <span className="text-[19px] font-bold tracking-tight">Stellas</span>

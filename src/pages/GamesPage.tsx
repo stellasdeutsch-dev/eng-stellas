@@ -111,6 +111,7 @@ export default function GamesPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-10 lg:px-10">
       <PageHeader
+        eyebrow="Игра на время"
         title="Найди пару"
         subtitle="Соедините турецкое слово с переводом — на скорость"
       />
@@ -148,7 +149,7 @@ export default function GamesPage() {
           <button
             type="button"
             onClick={restart}
-            className="mt-7 rounded-full bg-accent px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-accent-strong"
+            className="mt-7 btn-primary rounded-full px-6 py-3 text-[15px] font-semibold"
           >
             Ещё раунд
           </button>

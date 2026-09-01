@@ -17,10 +17,11 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-6 sm:px-8 sm:py-10 lg:px-10">
-      <PageHeader title="Личный кабинет" />
+      <PageHeader eyebrow="Аккаунт"
+        title="Личный кабинет" />
 
       <Card className="flex items-center gap-4 p-5 sm:gap-5 sm:p-6">
-        <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#8683e6] text-[22px] font-semibold text-white">
+        <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-navy text-[22px] font-semibold text-white">
           {user.firstName[0]}
           {user.lastName[0]}
         </div>

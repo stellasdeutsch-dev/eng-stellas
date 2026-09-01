@@ -77,7 +77,7 @@ export function StreakCard() {
 
       <p
         className={`mt-4 rounded-xl px-4 py-3 text-[13px] leading-relaxed ${
-          atRisk ? 'bg-[#fff3e0] text-orange' : 'bg-surface text-ink-secondary'
+          atRisk ? 'bg-orange-tint text-orange' : 'bg-surface-3 text-ink-secondary'
         }`}
       >
         {atRisk

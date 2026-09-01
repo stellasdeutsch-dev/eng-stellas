@@ -106,7 +106,7 @@ export default function PlanPage() {
           // Стрик и очки уже есть в мобильной шапке — здесь показываем их только на десктопе
           <div className="hidden items-center gap-2.5 lg:flex">
             <StatChip icon={Flame} value={streak.current} iconClassName="text-orange" />
-            <StatChip icon={Star} value={totalXp} iconClassName="text-[#ffcc00]" />
+            <StatChip icon={Star} value={totalXp} iconClassName="text-accent" />
           </div>
         }
       />
@@ -114,12 +114,12 @@ export default function PlanPage() {
       {/* Порядок на мобильных: модуль → текущий юнит → следующие юниты.
           На десктопе список текущего юнита уходит в левую колонку. */}
       <div className="grid items-start gap-5 sm:gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <div className="flex items-center gap-4 rounded-card bg-gradient-to-br from-accent to-[#7a77e8] p-5 text-white shadow-card sm:gap-5 sm:p-6 lg:col-start-2 lg:row-start-1">
+        <div className="flex items-center gap-4 navy-panel rounded-card p-5 sm:gap-5 sm:p-6 lg:col-start-2 lg:row-start-1">
           <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-white/70 sm:text-[13px]">
+            <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-white/75 ring-1 ring-white/10">
               Модуль {module.order}
-            </p>
-            <h3 className="mt-1 text-[19px] font-bold tracking-tight sm:text-[22px]">
+            </span>
+            <h3 className="mt-2.5 text-[19px] font-bold tracking-tight sm:text-[22px]">
               {module.title}
             </h3>
             <p className="mt-2 text-[13px] text-white/75">

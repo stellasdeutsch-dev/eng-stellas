@@ -112,6 +112,7 @@ export default function VocabularyPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-10 lg:px-10">
       <PageHeader
+        eyebrow="Личный словарь"
         title="Лексика"
         subtitle="Все слова курса и ваш прогресс по каждому"
       />

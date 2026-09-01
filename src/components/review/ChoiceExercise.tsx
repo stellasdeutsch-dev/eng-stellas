@@ -116,7 +116,7 @@ export function ChoiceExercise({ word, direction, onGrade }: ChoiceExerciseProps
           <button
             type="button"
             onClick={() => onGrade(isCorrect ? 'good' : 'again')}
-            className="mt-4 w-full rounded-full bg-accent py-3 text-[15px] font-semibold text-white transition-colors hover:bg-accent-strong"
+            className="mt-4 w-full btn-primary rounded-full py-3 text-[15px] font-semibold"
           >
             Продолжить
           </button>

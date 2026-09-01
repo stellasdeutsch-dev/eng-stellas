@@ -24,10 +24,12 @@ import { lastDays, weekdayShort } from '@/lib/streak'
 import { useReviewStore } from '@/store/useReviewStore'
 import type { Course } from '@/types'
 
-const courseGradients: Record<Course['color'], string> = {
-  blue: 'from-[#0a84ff] to-[#5ac8fa]',
-  pink: 'from-[#ff375f] to-[#ff7a93]',
-  orange: 'from-[#ff9500] to-[#ffb84d]',
+// Активный курс выделен тёмной панелью, остальные — спокойные белые карточки:
+// цветные градиенты давали белому мелкому тексту недостаточный контраст
+const courseDot: Record<Course['color'], string> = {
+  blue: 'bg-accent',
+  pink: 'bg-steel',
+  orange: 'bg-green',
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -53,28 +55,52 @@ function CourseCards() {
       <SectionTitle>Мои курсы</SectionTitle>
       {/* На мобильных — карусель с прилипанием, на планшете и шире — обычная сетка */}
       <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0">
-        {courses.map((course) => (
-          <button
-            key={course.id}
-            type="button"
-            className={`group w-[75%] shrink-0 snap-start rounded-card bg-gradient-to-br p-5 text-left text-white shadow-card transition-transform duration-200 sm:w-auto sm:hover:-translate-y-0.5 ${courseGradients[course.color]}`}
-          >
-            <p className="text-[12px] font-medium uppercase tracking-[0.06em] text-white/75">
-              Уровень {course.level}
-            </p>
-            <p className="mt-1 text-[20px] font-bold tracking-tight">{course.language}</p>
-            <div className="mt-7 flex items-center justify-between text-[12px] font-medium text-white/85">
-              <span>{course.progress}% пройдено</span>
-              <ChevronRight className="size-4 opacity-0 transition-opacity group-hover:opacity-100" />
-            </div>
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/30">
+        {courses.map((course, i) => {
+          const active = i === 0
+          return (
+            <button
+              key={course.id}
+              type="button"
+              className={`group w-[75%] shrink-0 snap-start rounded-card p-5 text-left transition-transform duration-200 sm:w-auto sm:hover:-translate-y-0.5 ${
+                active
+                  ? 'navy-panel'
+                  : 'bg-card shadow-card ring-1 ring-hairline'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`size-2 rounded-full ${active ? 'bg-accent-light' : courseDot[course.color]}`}
+                />
+                <p
+                  className={`text-[12px] font-medium uppercase tracking-[0.06em] ${
+                    active ? 'text-white/70' : 'text-ink-tertiary'
+                  }`}
+                >
+                  Уровень {course.level}
+                </p>
+              </div>
+              <p className="mt-1.5 text-[20px] font-bold tracking-tight">{course.language}</p>
               <div
-                className="h-full rounded-full bg-white transition-[width] duration-500"
-                style={{ width: `${course.progress}%` }}
-              />
-            </div>
-          </button>
-        ))}
+                className={`mt-7 flex items-center justify-between text-[12px] font-medium ${
+                  active ? 'text-white/75' : 'text-ink-secondary'
+                }`}
+              >
+                <span>{course.progress}% пройдено</span>
+                <ChevronRight className="size-4 opacity-0 transition-opacity group-hover:opacity-100" />
+              </div>
+              <div
+                className={`mt-2 h-1 overflow-hidden rounded-full ${active ? 'bg-white/20' : 'bg-black/[0.07]'}`}
+              >
+                <div
+                  className={`h-full rounded-full transition-[width] duration-500 ${
+                    active ? 'bg-accent-light' : 'bg-accent'
+                  }`}
+                  style={{ width: `${course.progress}%` }}
+                />
+              </div>
+            </button>
+          )
+        })}
       </div>
     </section>
   )
@@ -256,7 +282,7 @@ function StudyTimePanel() {
           value={(time.todayMinutes / time.goalMinutesPerDay) * 100}
           size={150}
           strokeWidth={11}
-          trackClassName="stroke-[#e8e8ed]"
+          trackClassName="stroke-surface-3"
           barClassName="stroke-accent"
         >
           <div className="text-center">
@@ -318,7 +344,7 @@ function InvitePanel() {
       </p>
       <button
         type="button"
-        className="mt-4 w-full rounded-full bg-accent py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-accent-strong"
+        className="mt-4 w-full btn-primary rounded-full py-2.5 text-[14px] font-semibold"
       >
         Пригласить друзей
       </button>
@@ -334,6 +360,7 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 sm:py-10 lg:px-10">
       <PageHeader
+        eyebrow="Ваш прогресс"
         title="Дашборд"
         subtitle="Ваш прогресс за эту неделю"
         actions={

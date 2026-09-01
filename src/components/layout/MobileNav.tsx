@@ -18,7 +18,7 @@ export function MobileTopBar() {
   return (
     <header className="z-30 flex shrink-0 items-center justify-between border-b border-hairline bg-white/80 px-5 py-3 backdrop-blur-xl lg:hidden">
       <div className="flex items-center gap-2">
-        <div className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-[#8683e6]">
+        <div className="flex size-7 items-center justify-center rounded-[9px] bg-navy">
           <Sparkles className="size-4 text-white" strokeWidth={2.2} />
         </div>
         <span className="text-[17px] font-bold tracking-tight">Stellas</span>
@@ -26,7 +26,7 @@ export function MobileTopBar() {
       <div className="flex items-center gap-2">
         <span
           className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-semibold ${
-            streak.atRisk ? 'bg-[#fff3e0] text-orange' : 'bg-surface'
+            streak.atRisk ? 'bg-orange-tint text-orange' : 'bg-surface-3'
           }`}
           title={streak.atRisk ? 'Серия сгорит в полночь' : 'Дней подряд'}
         >
@@ -40,7 +40,7 @@ export function MobileTopBar() {
         <NavLink
           to="/profile"
           aria-label="Личный кабинет"
-          className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#8683e6] text-[12px] font-semibold text-white"
+          className="flex size-8 items-center justify-center rounded-full bg-navy text-[12px] font-semibold text-white"
         >
           {user ? `${user.firstName[0]}${user.lastName[0]}` : '…'}
         </NavLink>

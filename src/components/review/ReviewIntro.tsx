@@ -81,7 +81,7 @@ export function ReviewIntro({ overview, onStart }: ReviewIntroProps) {
   return (
     <div>
       {/* Главная карточка: сколько слов ждёт и кнопка старта */}
-      <div className="rounded-card bg-gradient-to-br from-accent to-[#7a77e8] p-6 text-white shadow-card">
+      <div className="navy-panel rounded-card p-6">
         {nothingToDo ? (
           <>
             <CheckCircle2 className="size-8" strokeWidth={1.8} />
@@ -94,7 +94,11 @@ export function ReviewIntro({ overview, onStart }: ReviewIntroProps) {
           </>
         ) : (
           <>
-            <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-white/70">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-medium text-white/80 ring-1 ring-white/10">
+              <Layers className="size-3.5" strokeWidth={2} />
+              Интервальные повторения
+            </span>
+            <p className="mt-4 text-[13px] font-medium uppercase tracking-[0.08em] text-white/60">
               К повторению
             </p>
             <p className="mt-1 text-[44px] font-bold leading-none tracking-tight">{total}</p>
@@ -107,7 +111,7 @@ export function ReviewIntro({ overview, onStart }: ReviewIntroProps) {
             <button
               type="button"
               onClick={onStart}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-white py-3.5 text-[15px] font-semibold text-accent transition-transform hover:scale-[1.01] active:scale-[0.99]"
+              className="btn-primary mt-5 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-semibold"
             >
               <Play className="size-4" fill="currentColor" strokeWidth={0} />
               Начать занятие

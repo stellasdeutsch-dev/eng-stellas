@@ -23,7 +23,7 @@ const GRADES: { grade: Grade; label: string; className: string; hint: string }[]
     grade: 'hard',
     label: 'Трудно',
     hint: '2',
-    className: 'bg-[#fff3e0] text-orange',
+    className: 'bg-orange-tint text-orange',
   },
   {
     grade: 'good',
@@ -131,7 +131,7 @@ export function FlashcardExercise({
         <button
           type="button"
           onClick={() => setRevealed(true)}
-          className="mt-5 w-full rounded-full bg-accent py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-accent-strong"
+          className="mt-5 w-full btn-primary rounded-full py-3.5 text-[15px] font-semibold"
         >
           Показать перевод
         </button>

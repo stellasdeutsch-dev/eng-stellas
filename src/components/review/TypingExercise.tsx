@@ -91,7 +91,7 @@ export function TypingExercise({ word, onGrade }: TypingExerciseProps) {
       {checked ? (
         <button
           type="submit"
-          className="mt-5 w-full rounded-full bg-accent py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-accent-strong"
+          className="mt-5 w-full btn-primary rounded-full py-3.5 text-[15px] font-semibold"
         >
           Продолжить
         </button>
@@ -100,7 +100,7 @@ export function TypingExercise({ word, onGrade }: TypingExerciseProps) {
           <button
             type="submit"
             disabled={!value.trim()}
-            className="rounded-full bg-accent py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-accent-strong disabled:opacity-40"
+            className="btn-primary rounded-full py-3.5 text-[15px] font-semibold"
           >
             Проверить
           </button>

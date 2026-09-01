@@ -72,7 +72,7 @@ export function SessionResult({ stats, dueLeft, onFinish, onContinue }: SessionR
           <button
             type="button"
             onClick={onContinue}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-accent-strong"
+            className="flex w-full items-center justify-center gap-2 btn-primary rounded-full py-3.5 text-[15px] font-semibold"
           >
             <RotateCcw className="size-4" />
             Продолжить — осталось {dueLeft}

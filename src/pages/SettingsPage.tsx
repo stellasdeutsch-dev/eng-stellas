@@ -23,7 +23,7 @@ const sections = [
   },
   {
     icon: ShieldCheck,
-    tint: 'bg-[#fff3e0] text-orange',
+    tint: 'bg-orange-tint text-orange',
     title: 'Аккаунт',
     description: 'Почта, пароль, удаление аккаунта',
   },
@@ -32,7 +32,8 @@ const sections = [
 export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-6 sm:px-8 sm:py-10 lg:px-10">
-      <PageHeader title="Настройки" />
+      <PageHeader eyebrow="Приложение"
+        title="Настройки" />
       <Card className="overflow-hidden p-0">
         {sections.map((s, i) => (
           <button
